@@ -15,7 +15,7 @@ You need to have Python3 installed on your computer to run the server.
 
 ## 1.1 Windows
 For activation of the virtual environment from your current directory, run the commands:
-```
+```shell
 python -m venv venv
 .\venv\Scripts\activate
 ```
@@ -23,14 +23,14 @@ This will enable local installation of all of the dependencies.
 
 If the terminal returns an error **'cannot be loaded because running scripts is disabled on this system'**,
 then open the Windows PowerShell as an administrator and run the following command:
-```
+```shell
 Set-ExecutionPolicy RemoteSigned
 ```
 The OS will then allow the script to run and you will be able to install the virtual environment normally.
 
 ## 1.2 Ubuntu
 For activation of the virtual environment from your current directory, run the commands:
-```
+```bash
 virtualenv --python python3 venv
 source venv/bin/actuvate
 ```
@@ -52,19 +52,19 @@ The API runs on the following dependencies:
 - FlightRadar API.
 
 For the installation of all of the needed dependencies on the virtual environment, run the following command:
-```
+```shell
 pip install -r dependencies.txt
 ```
 
 ## 1.4 Starting the server
 
 To start the server, use the following command:
-```
+```shell
 python manage.py runserver
 ```
 
 or just run the server by using the following command in terminal (WINDOWS ONLY):
-```
+```shell
 python start.py
 ```
 which will create a virtual environment for the user, download all of the dependencies and lastly, it will start the server.
@@ -627,3 +627,135 @@ This function:
      - otherwise it returns an error.
 
 ## 3.8 User authentication
+We implemented an user authentication system, which authenticates the user according to it's secret key. It uses a clearance concept, where a superuser (the administrator) has an unique key, which gives the user ability to use **edit** and **delete** operations in the React application, whereas the common user has no ability to use those operations.
+
+### 3.8.1 Registration
+When a new user wants to create an account, he/she fills out a form, which gets sent to the server. The server then handles the user's inputted data to check if the user already exists inside of the database and handles the result accordingly on the application.
+
+```python
+def username_exists(username):
+    user = db.users.find_one({'username': username})
+
+    if user is None:
+        return False
+
+    return True
+
+
+def email_exists(email):
+    user = db.users.find_one({'email': email})
+
+    if user is None:
+        return False
+
+    return True
+```
+
+These functions check, if the username or email already exist inside of the database. If they exist, the user that wants to register has to change the data, so that a new account can be created.
+
+```python
+def create_user(username, email, password):
+    if (
+        username == '' or
+        email == '' or
+        password == ''
+    ):
+        return None
+
+    hashed_password = make_password(password)
+
+    authentication_key = generate_random_string(KEY_LENGTH)
+
+    user = {
+        'username': username,
+        'email': email,
+        'password': hashed_password,
+        'authenticationKey': authentication_key
+    }
+
+    return user
+```
+
+This function:
+- checks if the input is not empty,
+- hashes the password,
+- creates a unique 'clearance' key,
+- creates an user object and returns it.
+
+```python
+def register(request):
+    if request.method != 'POST':
+        return JsonResponse({'error': 'Unsupported request method.'})
+
+    data = json.loads(request.body)
+
+    if data is None:
+        return JsonResponse({'error': 'Data is missing.'})
+
+    username = data['username']
+    email = data['email']
+    password = data['password']
+    repeat_password = data['repeat_password']
+    if username_exists(username) or email_exists(email):
+        return JsonResponse({'error' : 'User already exists'})
+
+    if not match_password(password, repeat_password):
+        return JsonResponse({'error' : 'Pass no match'})
+
+    user = create_user(
+        username,
+        email,
+        password
+    )
+
+    response = requests.post(
+        os.environ.get('SERVER_URL') + 'api/user/post/',
+        json=user
+    )
+
+    return JsonResponse(response.json())
+```
+
+This function:
+- checks if the request method corresponds to the required request method, in this case **POST**,
+- stores the JSON object as a dictionary and then checks, if the data actually exists,
+- checks if the received username or email exist in the database,
+- checks if the passwords match,
+- creates a new user,
+- inserts the user into the database.
+
+### 3.8.2 Login
+We implemented a login system, where user fills out a login form and sends the data over to the server, where the server authenticates the user, if the user sent over the correct credentials.
+
+```python
+def login(request):
+    if request.method != 'POST':
+        return JsonResponse({'message': 'Unsupported request method.'})
+
+    data = json.loads(request.body)
+
+    if data is None:
+        return JsonResponse({'error': 'Data is missing.'})
+
+    username = data['username']
+    password = data['password']
+
+    user = db.users.find_one({'username': username})
+
+    if user is None:
+        return JsonResponse({'message': 'User not found.'})
+
+    if not check_password(password, user['password']):
+        return JsonResponse({'message': 'Incorrect password.'})
+
+    user['_id'] = str(user['_id'])
+
+    return JsonResponse({'user': user})
+```
+
+This function:
+- checks if the request method corresponds to the required request method, in this case **POST**,
+- stores the JSON object as a dictionary and then checks, if the data actually exists,
+- checks if the received username exists in the database,
+- compares the passwords,
+- returns a JSON object of the user back to the application.
