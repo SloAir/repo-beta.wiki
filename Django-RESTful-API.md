@@ -759,3 +759,28 @@ This function:
 - checks if the received username exists in the database,
 - compares the passwords,
 - returns a JSON object of the user back to the application.
+
+<br></br>
+# 4. mongoDB
+For this project, we decided to use the relational database as our foundation for storing data. Because the data is being manipulated and transmitted to/from React application in JSON format, it made sense to go with mongoDB, since it stores data in JSON format, which makes it easy to manipulate.
+
+Even though it is a non-relational database, it still gives you the ability to reference objects from different collections using foreign keys, which still come in handy, when performing CRUD operations on documents.
+
+But since Django supports relational databases by default, it would be a better option to use a relational database or a different framework (Express or Flask).
+
+## 4.1 Collections
+We created collections in our database that would correspond to the data we were fetching and storing.
+These collections include:
+- users,
+- aircrafts,
+- airlines,
+- airports,
+- flights,
+- schedules:
+     - arrivals,
+     - departures.
+
+# 5. Connection with the Data parser
+API also includes functions that handle and process data, that gets sent from our Kotlin application, that scrapes the flight data from [Jože Pučnik Airport](https://www.lju-airport.si/sl/)'s website.
+
+This data can be then sent to the API, which then gets stored in the database, in separate collections from the ***airport*** collection.
