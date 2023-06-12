@@ -1,4 +1,4 @@
-Implementation of the REST-ful API that provides data manipulation operations to work with mongoDB and SloAir React application.
+Implementation of the REST-ful API that provides data manipulation operations to work with mongoDB and SloAir React application. API exists mainly as a service for data manipulation of flights above the Slovene airspace.
 
 The API's architecture is written in Python's Django framework. It was created to manipulate specific data fetched from an unofficial [FlightRadar API](https://pypi.org/project/FlightRadarAPI/).
 
@@ -98,13 +98,13 @@ The directory contains all of the application's infrastructure configuration fil
      - middleware configuration,
      - dependency settings,
 - urls.py:
-     - data-fetching URL routes,
+     - data fetching URL routes,
      - database CRUD operation routes,
 
 but besides the configuration files, it also contains the following files:
 - radar.py:
-     - data-fetching,
-     - first layer of data-processing,
+     - data fetching,
+     - first layer of data processing,
 - data_processing.py:
      - JSON validation,
      - JSON filtering.
@@ -112,4 +112,74 @@ but besides the configuration files, it also contains the following files:
 ## 2.3 'views' directory
 This directory contains various files that handle CRUD operations for database manipulation.
 
-# 3.
+<br></br>
+# 3. Codebase
+Here, we will demonstrate the different functionalities of the source code.
+
+## 3.1 Database configuration
+Server needs to be properly configured, so that it connects to a remote mongoDB Atlas database.
+
+Since the mongoDB is not *really* recommended to be used with a Django server, we had to make some modifications regarding the database's **engine**. Because Django is meant to be used with relational databases, we had to find a workaround. Passing a supported database as a dummy backend engine solves the problem (but we weren't able to access the Django's admin interface, because the database settings weren't '*properly configured*'). 
+
+But because there are libraries that support Django - mongoDB interaction, this was not that big of a deal.
+
+The following snippet demonstrates the connection to the database, using a global variable that can be accessed anywhere in the project for CRUD operations:
+```python
+db_name = os.environ.get('DB_NAME')
+db_host = os.environ.get('DB_HOST')
+
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': 'dummy'
+    }
+}
+
+MONGODB_DATABASES = {
+    'default': {
+        'NAME': db_name,
+        'HOST': db_host
+    },
+}
+
+mongoengine.connect(
+    db=db_name,
+    host=db_host
+)
+
+db = get_db()
+```
+
+## 3.2 URL Routing
+For data flow, we created some endpoints that would receive the data and then process the request accordingly.
+
+Here are some of the URL endpoints, saved in a Python list (as this is the format Django demands), which we implemented to serve the user:
+```python
+urlpatterns = [
+    # login and register form for users
+    path('register/', user_views.register, name='register_user'),
+    path('login/', user_views.login, name='login_user'),
+    path('logout/', user_views.logout, name='logout_user'),
+
+    # API route for getting all of the FR data
+    path('api/get/', data_views.get_from_fr, name='get_data'),
+
+    # API user routes
+    path('api/user/get/<str:username>', user_views.get_user, name='get_user'),
+    path('api/user/post/', user_views.insert_user, name='post_user'),
+    path('api/user/put/', user_views.update_user, name='put_user'),
+    path('api/user/delete/<str:username>', user_views.delete_user, name='delete_user'),
+
+    # API flight routes
+    path('api/flight/get/', flight_views.get_all, name='get_flights'),
+    path('api/flight/get/<str:flight_id>/', flight_views.get_flight, name='get_flight'),
+    path('api/flight/post/', flight_views.insert_flight, name='post_flight'),
+    path('api/flight/put/', flight_views.update_flight, name='put_flight'),
+    path('api/flight/delete/<str:flight_id>/', flight_views.delete_flight, name='delete_flight'),
+]
+```
+
+## 3.3 Data fetching
+Using the unofficial FlightRadarAPI, created by [JeanExtreme002](https://github.com/JeanExtreme002), we got access to all of the current active flights across the globe.
+
+
