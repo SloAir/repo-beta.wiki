@@ -454,3 +454,103 @@ def get_from_fr(request):
 Function returns a JSON array of objects, which contain data, broken down into smaller 'components'. This data then gets displayed dynamically on the React application, where user can view and access through visualization on a map, and can see the details of airports, airlines and aircrafts in a table.
 
 ## 3.7 CRUD operations
+To manipulate data in mongoDB, we had to implement functions that perform CRUD operations:
+- **GET** (read one or all of the objects in a collection),
+- **POST** (insert one object to a collection),
+- **PUT** (update a document in a collection),
+- **DELETE** (delete a document from a collection).
+
+These requests are stored in request's headers, and get properly handled inside of the CRUD functions.
+
+For demonstration, we will describe CRUD implementation for just one collection, since all of the collections implement the methods in the same way (although there are minor differences, which are type-specific).
+
+### **GET**
+When a **GET** request gets called, the data from the database gets returned as an JSON object or a JSON array.
+
+There are two different **GET** request implementations in our code:
+- for a single object from a collection,
+- for all of the objects from a collection.
+
+This way, we get more flexibility when visualizing the data on the React application.
+
+Here, we access all of the objects inside of the ***aircrafts*** collection:
+```python
+# function gets all of the aircrafts from the database
+def get_all(request):
+    if request.method != 'GET':
+        return JsonResponse({'error': 'Unsupported request method.'})
+
+    aircrafts = db.aircrafts.find({})
+
+    if not aircrafts:
+        return JsonResponse({'error': 'Aircrafts collection is empty.'})
+
+    aircrafts_list = [aircraft for aircraft in aircrafts]
+    for aircraft in aircrafts_list:
+        aircraft['_id'] = str(aircraft['_id'])
+
+    return JsonResponse(aircrafts_list, safe=False)
+```
+
+This function:
+- checks if the request method corresponds to the required request method, in this case **GET**,
+- fetches all of the objects from the database as a JSON array, and then checks if the array is not empty,
+- casts the ID's 'ObjectId' type to string, so the object can be returned as a JSON string.
+
+Here, we access one of the documents of the ***aircrafts*** collection:
+```python
+# function gets all of the aircraft data from the database
+def get_aircraft(request, aircraft_registration):
+    if request.method != 'GET':
+        return JsonResponse({'error': 'Unsupported request method.'})
+
+    aircraft = db.aircrafts.find_one({'registration': aircraft_registration})
+
+    if not aircraft:
+        return JsonResponse({'error': 'Aircraft not found.'})
+
+    aircraft['_id'] = str(aircraft['_id'])
+
+    return JsonResponse(aircraft)
+```
+
+This function:
+- checks if the request method corresponds to the required request method, in this case **GET**,
+- fetches the object from the database as a JSON object, and then checks if the object is not empty,
+- casts the ID's 'ObjectId' type to string, so the object can be returned as a JSON string.
+
+### POST
+When a **POST** request gets called, then the JSON data gets stored to the database as a document.
+
+Here, we save the object's data:
+```python
+# function inserts an aircraft into the database
+def insert_aircraft(request):
+    if request.method != 'POST':
+        return JsonResponse({'error': 'Unsupported request method.'})
+
+    data = json.loads(request.body)
+    registration_number = data['registration']
+
+    if data is None:
+        return JsonResponse({'error': 'Data is missing.'})
+
+    # if the aircraft already exists, redirect to PUT URL
+    if db.aircrafts.find_one({'registration': registration_number}):
+        requests.put(os.environ.get('SERVER_URL') + 'api/aircraft/put/', json=data)
+        return JsonResponse({'message': 'Redirected to PUT'})
+    else:
+        data['created'] = int(time.time())
+        data['modified'] = int(time.time())
+        db.aircrafts.insert_one(data)
+
+    return JsonResponse({'message': 'Aircraft inserted successfully.'})
+```
+
+This function:
+- checks if the request method corresponds to the required request method, in this case **POST**,
+- stores the JSON object as a dictionary and then checks, if the data actually exists,
+- processes the data accordingly:
+     - if the document with the specified '**registration**' value already exists in the database, it redirects the data to a **PUT** route,
+     - else it stores the data as a new document in a database:
+          - '**created**' and '**modified**' properties are introduced.
