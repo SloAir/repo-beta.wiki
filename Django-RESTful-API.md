@@ -74,19 +74,24 @@ The codebase is broken down into three different directories:
 
 - Root directory,
 - 'REST' directory,
-- 'views' directory.
+- 'views' directory,
 
-## 2.1 Root directory
+although we left some files and directories in the project, that we currently don't need, but may come in handy in the future. 
+
+## 2.1 Directory structure
+For clearer navigation, we used the Django's default and recommended project structure.
+
+### 2.1.1 Root directory
 This part of the project folder structure is the entrypoint into the service. It contains:
 - a '.gitignore' file, 
 - a 'dependencies.txt' file, which just lists all of the needed dependencies that the server runs on,  
 - a '.env' file, which stores sensitive server data, 
 - and two scripts:
      - manage.py, which services as the main entrypoint of the Django API,
-     - start.py, which will create a virtual environment, download all of the dependencies and start the server. *(NOTE: This only works for Windows OS)*
+     - start.py, which will create a virtual environment, download all of the dependencies and start the server. *(NOTE: This only works for the Windows OS)*
 
-## 2.2 'REST' directory
-The directory contains all of the application's infrastructure configuration:
+### 2.1.2 'rest' directory
+The directory contains all of the application's infrastructure configuration files:
 - settings.py:
      - database configuration,
      - middleware configuration,
@@ -95,8 +100,13 @@ The directory contains all of the application's infrastructure configuration:
      - data-fetching URL routes,
      - database CRUD operation routes,
 
-but besides the configuration files, it also contains:
-- radar.py
+but besides the configuration files, it also contains the following files:
+- radar.py:
      - data-fetching,
-     - first layer of data-processing
+     - first layer of data-processing,
+- data_processing.py:
+     - JSON validation,
+     - JSON filtering.
 
+### 2.1.3 'views' directory
+This directory contains files that handle CRUD operations for database manipulation. Files
