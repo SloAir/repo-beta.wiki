@@ -1,6 +1,4 @@
-# SLOAIR API 
-
-REST-ful API that provides data manipulation operations to work with mongoDB and SloAir React application.
+Implementation of the REST-ful API that provides data manipulation operations to work with mongoDB and SloAir React application.
 
 The API's architecture is written in Python's Django framework. It was created to manipulate specific data fetched from an unofficial [FlightRadar API](https://pypi.org/project/FlightRadarAPI/).
 
