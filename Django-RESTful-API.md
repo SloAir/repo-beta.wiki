@@ -55,7 +55,48 @@ For the installation of all of the needed dependencies on the virtual environmen
 pip install -r dependencies.txt
 ```
 
+## 1.4 Starting the server
+
 To start the server, use the following command:
 ```
 python manage.py runserver
 ```
+
+or just run the server by using the following command in terminal (WINDOWS ONLY):
+```
+python start.py
+```
+which will create a virtual environment for the user, download all of the dependencies and lastly, it will start the server.
+
+# 2. Codebase
+As said before, the API is written using the Django framework in Python.
+The codebase is broken down into three different directories:
+
+- Root directory,
+- 'REST' directory,
+- 'views' directory.
+
+## 2.1 Root directory
+This part of the project folder structure is the entrypoint into the service. It contains:
+- a '.gitignore' file, 
+- a 'dependencies.txt' file, which just lists all of the needed dependencies that the server runs on,  
+- a '.env' file, which stores sensitive server data, 
+- and two scripts:
+     - manage.py, which services as the main entrypoint of the Django API,
+     - start.py, which will create a virtual environment, download all of the dependencies and start the server. *(NOTE: This only works for Windows OS)*
+
+## 2.2 'REST' directory
+The directory contains all of the application's infrastructure configuration:
+- settings.py:
+     - database configuration,
+     - middleware configuration,
+     - dependency settings,
+- urls.py:
+     - data-fetching URL routes,
+     - database CRUD operation routes,
+
+but besides the configuration files, it also contains:
+- radar.py
+     - data-fetching,
+     - first layer of data-processing
+
