@@ -68,7 +68,7 @@ python start.py
 ```
 which will create a virtual environment for the user, download all of the dependencies and lastly, it will start the server.
 
-# 2. Codebase
+# 2. Project structure
 As said before, the API is written using the Django framework in Python.
 The codebase is broken down into three different directories:
 
@@ -78,10 +78,9 @@ The codebase is broken down into three different directories:
 
 although we left some files and directories in the project, that we currently don't need, but may come in handy in the future. 
 
-## 2.1 Directory structure
 For clearer navigation, we used the Django's default and recommended project structure.
 
-### 2.1.1 Root directory
+## 2.1 Root directory
 This part of the project folder structure is the entrypoint into the service. It contains:
 - a '.gitignore' file, 
 - a 'dependencies.txt' file, which just lists all of the needed dependencies that the server runs on,  
@@ -90,7 +89,7 @@ This part of the project folder structure is the entrypoint into the service. It
      - manage.py, which services as the main entrypoint of the Django API,
      - start.py, which will create a virtual environment, download all of the dependencies and start the server. *(NOTE: This only works for the Windows OS)*
 
-### 2.1.2 'rest' directory
+## 2.2 'rest' directory
 The directory contains all of the application's infrastructure configuration files:
 - settings.py:
      - database configuration,
@@ -108,5 +107,7 @@ but besides the configuration files, it also contains the following files:
      - JSON validation,
      - JSON filtering.
 
-### 2.1.3 'views' directory
-This directory contains files that handle CRUD operations for database manipulation. Files
+## 2.3 'views' directory
+This directory contains various files that handle CRUD operations for database manipulation.
+
+# 3.
