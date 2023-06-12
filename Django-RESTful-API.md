@@ -464,7 +464,7 @@ These requests are stored in request's headers, and get properly handled inside 
 
 For demonstration, we will describe CRUD implementation for just one collection, since all of the collections implement the methods in the same way (although there are minor differences, which are type-specific).
 
-### **GET**
+### 3.7.1 **GET**
 When a **GET** request gets called, the data from the database gets returned as an JSON object or a JSON array.
 
 There are two different **GET** request implementations in our code:
@@ -493,6 +493,7 @@ def get_all(request):
 ```
 
 This function:
+- takes header of the request as the parameter (in which object's data and other metadata is stored),
 - checks if the request method corresponds to the required request method, in this case **GET**,
 - fetches all of the objects from the database as a JSON array, and then checks if the array is not empty,
 - casts the ID's 'ObjectId' type to string, so the object can be returned as a JSON string.
@@ -515,11 +516,14 @@ def get_aircraft(request, aircraft_registration):
 ```
 
 This function:
+- takes two parameters:
+     - header of the request as the parameter (in which object's data and other metadata is stored),
+     - registration number of the aircraft, for which we want to read the data,
 - checks if the request method corresponds to the required request method, in this case **GET**,
 - fetches the object from the database as a JSON object, and then checks if the object is not empty,
 - casts the ID's 'ObjectId' type to string, so the object can be returned as a JSON string.
 
-### POST
+### 3.7.2 **POST**
 When a **POST** request gets called, then the JSON data gets stored to the database as a document.
 
 Here, we save the object's data:
@@ -548,9 +552,78 @@ def insert_aircraft(request):
 ```
 
 This function:
+- takes header of the request as the parameter (in which object's data and other metadata is stored),
 - checks if the request method corresponds to the required request method, in this case **POST**,
 - stores the JSON object as a dictionary and then checks, if the data actually exists,
 - processes the data accordingly:
      - if the document with the specified '**registration**' value already exists in the database, it redirects the data to a **PUT** route,
      - else it stores the data as a new document in a database:
           - '**created**' and '**modified**' properties are introduced.
+
+### 3.7.3 **PUT**
+When a **PUT** request gets called, then the according document gets updated in the database.
+
+Here, we update the object's data:
+```python
+# function updates an aircraft in the database
+def update_aircraft(request):
+    if request.method != 'PUT':
+        return JsonResponse({'error': 'Unsupported request method.'})
+
+    data = json.loads(request.body)
+    data['modified'] = int(time.time())
+
+    if data is None:
+        return JsonResponse({'error': 'Data is missing.'})
+
+    aircraft_id = data.pop('_id', None) 
+    if aircraft_id:
+        # Convert the aircraft_id string to ObjectId
+        aircraft_id = ObjectId(aircraft_id)
+
+        db.aircrafts.update_one(
+            {'_id': aircraft_id},
+            {
+                '$set': {k: v for k, v in data.items() if k != 'flightHistory'},
+                '$addToSet': {'flightHistory': {'flightId': data['flightHistory'][0]['flightId']}}
+            }
+        )
+
+        return JsonResponse({'message': 'Aircraft updated successfully!'})
+
+    else:
+        return JsonResponse({'error': 'Invalid aircraft ID.'})
+```
+
+This function:
+- takes header of the request as the parameter (in which object's data and other metadata is stored),
+- checks if the request method corresponds to the required request method, in this case **PUT**,
+- stores the JSON object as a dictionary and then checks, if the data actually exists,
+- updates the document's data, and pushes the non-existing trail (which are not yet stored in the database) values to the set of values.
+
+### 3.7.4 **DELETE**
+When a **DELETE** request gets called, then the according document gets deleted from the database.
+
+Here, we delete an object from the database:
+```python
+# function deletes an aircraft from the database that matches the aircraft's registration number
+def delete_aircraft(request, aircraft_registration):
+    if request.method != 'DELETE':
+        return JsonResponse({'error': 'Unsupported request method.'})
+
+    if not db.aircrafts.delete_one({'registration': aircraft_registration}):
+        return JsonResponse({'error': 'Could not delete'})
+
+    return JsonResponse({'message': 'Aircraft deleted successfully.'})
+```
+
+This function:
+- takes two parameters:
+     - header of the request as the parameter (in which object's data and other metadata is stored),
+     - registration number of the aircraft, for which we want to delete,
+- checks if the request method corresponds to the required request method, in this case **DELETE**,
+- deletes the aircraft from the database:
+     - returns '*Successful*', if it exists,
+     - otherwise it returns an error.
+
+## 3.8 User authentication
