@@ -182,6 +182,7 @@ urlpatterns = [
 ## 3.3 Data fetching
 Using the unofficial FlightRadarAPI, created by [JeanExtreme002](https://github.com/JeanExtreme002), we got access to all of the current active flights across the globe.
 
+### 3.3.1 Data filtering
 First step was to filter out all of the flights, which were not above the predefined geographical bounds over Slovenia:
 
 ```python
@@ -216,7 +217,7 @@ Second step was to check, if:
 - aircrafts were airbound or idle (grounded),
 - flights already exist inside of the database,
 
-and then adjust the existing flights' trails, add them to a new JSON array and send the data to the web application:
+and then adjust the existing flights' trails, add them to a new JSON array and send the data to the web application. Second part of the function is implemented by the following algorithm:
 ```python
 for si_flight_id in si_flights:
      # get_flight_details
@@ -293,3 +294,163 @@ for si_flight_id in si_flights:
 
 return si_flight_details
 ```
+
+## 3.4 Data validation
+For JSON to contain useful data about flights, we implemented functions that validate data accordingly to our demands.
+
+This is just one of the examples, where a function validates the structure of a JSON object. It checks if the needed fields exist inside of the object:
+```python
+# function checks if the JSON object contains all of the required fields
+def validate_aircraft_data(data):
+    aircraft_data = data['aircraft']
+
+    if not aircraft_data:
+        return False
+
+    aircraft_fields = [
+        'model',
+        'registration',
+        'mages'
+    ]
+
+    for k in aircraft_fields:
+        if k not in aircraft_data:
+            return False
+
+    model_fields = [
+        'code',
+        'text'
+    ]
+
+    for k in model_fields:
+        if k not in aircraft_data['model']:
+            return False
+
+    return True
+```
+
+## 3.5 JSON object data filtering
+This is the second layer of data filtering, but it is performed on every JSON object that is stored in a list, returned from the '***get_data()***' function. It deletes unnecessary fields from the object, that won't be stored into the database.
+
+Here is a snippet of a function:
+```python
+# function returns a processed JSON object of an aircraft as a dictionary
+def process_aircraft_data(data):
+    if not data['aircraft']:
+        return None
+
+    aircraft_data = data['aircraft']
+
+    # if JSON structure is not correct, return
+    if not validate_aircraft_data(aircraft_data):
+        return None
+
+    # return None, if no info
+    if not aircraft_data:
+        return None
+
+    # list of unnecessary fields we want to delete
+    unnecessary_fields = [
+        'countryId',
+        'age',
+        'msn',
+        'hex'
+    ]
+
+    for k in unnecessary_fields:
+        if k in aircraft_data:
+            # delete unnecessary fields
+            del aircraft_data[k]
+
+    # check if 'images' field exists
+    if aircraft_data['images']:
+        image_fields = [
+            'large',
+            'medium',
+            'thumbnails'
+        ]
+
+        for k in image_fields:
+            if k in aircraft_data['images']:
+                images = aircraft_data['images'][k]
+                del aircraft_data['images']
+                aircraft_data['images'] = images
+
+    aircraft_data['flightHistory'] = [{'flightId': data['identification']['id']}]
+
+    return aircraft_data
+```
+
+## 3.6 Saving fetched data
+The data we obtained needs to be saved in the database. We created an URL endpoint on the API, which performs a **GET** request, that handles all of the processing and then sends the fetched data to **POST** routes, that insert or update data accordingly.
+
+Here is the function that gets called, when a **GET** request is sent to '*/api/get/*' endpoint:
+```python
+# function returns JSON data of all the flights above Slovenian airspace
+def get_from_fr(request):
+    if request.method != 'GET':
+        return JsonResponse({'error': 'Unsupported request method.'})
+
+    si_flight_details = radar.get_data()
+    # data = fr.get_flight_details('301962bc')
+    data_array = []
+
+    # process all of the data; clean-up and add to an array of dictionaries
+    for si_flight in si_flight_details:
+
+        aircraft_data = data.process_aircraft_data(si_flight)
+        origin_airport_data = data.process_origin_airport_data(si_flight)
+        destination_airport_data = data.process_destination_airport_data(si_flight)
+        airline_data = data.process_airline_data(si_flight)
+        flight_data = data.process_flight_data(si_flight)
+
+        data_json = {
+            'aircraft': aircraft_data,
+            'originAirport': origin_airport_data,
+            'destinationAirport': destination_airport_data,
+            'airline': airline_data,
+            'flight': flight_data
+        }
+
+        # send POST requests to the routes for insertion
+        if aircraft_data is not None:
+            requests.post(
+                os.environ.get('SERVER_URL') + 'api/aircraft/post/',
+                json=aircraft_data
+            )
+        
+        if airline_data is not None:
+            requests.post(
+                os.environ.get('SERVER_URL') + 'api/airline/post/',
+                json=airline_data
+            )
+
+        if origin_airport_data is not None:
+            requests.post(
+                os.environ.get('SERVER_URL') + 'api/airport/post/',
+                json=origin_airport_data
+            )
+
+        if destination_airport_data is not None:
+            requests.post(
+                os.environ.get('SERVER_URL') + 'api/airport/post/',
+                json=destination_airport_data
+            )
+
+        if flight_data is not None:
+            requests.post(
+                os.environ.get('SERVER_URL') + 'api/flight/post/',
+                json=flight_data
+            )
+
+        data_array.append(data_json)
+
+    # safe=false -> data is NOT a dictionary
+    response = JsonResponse(data_array, safe=False)
+
+    return response
+```
+
+Function returns a JSON array of objects, which contain data, broken down into smaller 'components'. This data then gets displayed dynamically on the React application, where user can view and access through visualization on a map, and can see the details of airports, airlines and aircrafts in a table.
+
+## 3.7 CRUD operations
