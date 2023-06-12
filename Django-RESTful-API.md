@@ -9,6 +9,7 @@ API supports following functionalities:
 - database CRUD operations,
 - user creation and authentication.
 
+<br></br>
 # 1. Installation
 You need to have Python3 installed on your computer to run the server.
 
@@ -68,6 +69,7 @@ python start.py
 ```
 which will create a virtual environment for the user, download all of the dependencies and lastly, it will start the server.
 
+<br></br>
 # 2. Project structure
 As said before, the API is written using the Django framework in Python.
 The codebase is broken down into three different directories:
