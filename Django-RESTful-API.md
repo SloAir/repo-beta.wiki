@@ -9,10 +9,10 @@ API supports following functionalities:
 - database CRUD operations,
 - user creation and authentication.
 
-# INSTALLATION
+# Installation
 You need to have Python3 installed on your computer to run the server.
 
-## WINDOWS
+## Windows
 For activation of the virtual environment from your current directory, run the commands:
 ```
 python -m venv venv
@@ -27,7 +27,7 @@ Set-ExecutionPolicy RemoteSigned
 ```
 The OS will then allow the script to run and you will be able to install the virtual environment normally.
 
-## LINUX
+## Linux (Ubuntu)
 For activation of the virtual environment from your current directory, run the commands:
 ```
 virtualenv --python python3 venv
