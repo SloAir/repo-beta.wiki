@@ -3,7 +3,6 @@ The Kotlin Desktop Compose App has two parts:
 - UI for generating, editing and saving data.
 
 <br></br>
-
 # 1. Installation
 The application is not yet packaged so one needs and IDE for running Kotlin (recommendation: IntelliJ IDEA *any* edition).
 
@@ -37,5 +36,14 @@ class Arrival(
 ```
 
 ### 3.1.2 Scrapping data
+A skrape request using "HttpFetcher" is sent to the provided site:
+```kotlin
+val scrapedData = skrape(HttpFetcher) {
+    request {
+        url = "https://www.lju-airport.si/sl/leti/odhodi-in-prihodi/"
+    }
+...
+```
+
 
 
