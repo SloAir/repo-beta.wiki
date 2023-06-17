@@ -538,7 +538,7 @@ This directory is split into:
  - Airports.js,
  - Map.js.
 
-#### 2.3.2.1 Aircrafts.js, Airlines.js and Airports.js:
+#### 2.3.2.1 Aircrafts.js, Airlines.js and Airports.js
 These components utilize the "Table" component. They pass their respective data structure and fetched data.
 
 Example - Aircrafts.js:
