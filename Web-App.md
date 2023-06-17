@@ -538,7 +538,7 @@ This directory is split into:
  - Airports.js,
  - Map.js.
 
-### Aircrafts.js, Airlines.js and Airports.js:
+### 2.3.2.1 Aircrafts.js, Airlines.js and Airports.js:
 These components utilize the "Table" component. They pass their respective data structure and fetched data.
 
 Example - Aircrafts.js:
@@ -613,7 +613,7 @@ handleDelete = id => {
 }
 ```
 
-### Map.js
+#### 2.3.2.2 Map.js
 "Map" component uses the Google Maps API to display the data on the map using custom markers with an "on-click" functionality for displaying detailed information.
 
 Custom "Marker" icon:
