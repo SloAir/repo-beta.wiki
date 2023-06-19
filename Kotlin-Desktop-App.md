@@ -564,7 +564,7 @@ private fun generateAirlineName(): String {
 }
 ```
 
-### 3.2.2.3 Airport Generator
+#### 3.2.2.3 Airport Generator
 This object contains algorithms for randomization of Airport object's properties. We will demonstrate some examples of algorithms.
 
 This function generates the airport's random position on the Globe:
@@ -593,7 +593,7 @@ private fun generateAirportPosition(
 }
 ```
 
-### 3.2.2.4 Flight Generator 
+#### 3.2.2.4 Flight Generator 
 This object contains algorithms for randomization of Flight object's properties. We will demonstrate some examples of algorithms.
 
 This function randomly generates flight's identification field:
