@@ -631,3 +631,823 @@ The root directory of the *View* part of the application contains an entrypoint 
 - navigation bar implementation.
 
 #### 3.2.3.1 Entrypoint
+This file serves as an entry to the application. It contains *navigation bar* display function and state memory, and a **main** function, which executes the startup of the application.
+
+Navigation bar implementation:
+```kotlin
+// function displays a bottom navigation bar menu
+// for parser and generator part of the app
+@Composable
+fun NavigationBar(
+    elements: List<TopNavigation>,
+    currentRoute: String,
+    clickedRoute: (String) -> Unit
+) {
+    val height = 50.dp
+
+    TopNavigation(
+        modifier = Modifier
+            .height(height)
+    ) {
+        elements.forEach { item ->
+            val interactionSource = remember { MutableInteractionSource() }
+            val isHovered by interactionSource.collectIsHoveredAsState()
+
+            Button(
+                onClick = { clickedRoute(item.route) },
+                shape = RectangleShape,
+                modifier = Modifier
+                    .hoverable(interactionSource = interactionSource)
+                    .weight(1f)
+                    .fillMaxSize(),
+                elevation = ButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp),
+                colors = ButtonDefaults.buttonColors(
+                    backgroundColor = if(isHovered) Color(COLOR_BACKGROUND) else Color(COLOR_BUTTON),
+                    contentColor = Color(COLOR_PRIMARY)
+                )
+            ) {
+                Icon(
+                    imageVector = item.icon,
+                    contentDescription = null,
+                    modifier = Modifier
+                        .size(28.dp)
+                )
+                Spacer(
+                    modifier = Modifier
+                        .width(16.dp)
+                )
+                Text(
+                    text = item.title,
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.ExtraLight,
+                    fontSize = 24.sp,
+                )
+            }
+        }
+    }
+}
+```
+This function displays the main navigation bar on the top of the screen.
+
+Main screen logic:
+```kotlin
+@Composable
+fun MainScreen() {
+    var currentRoute by remember { mutableStateOf(DEFAULT_NAVIGATION_ROUTE) }
+    val (parserRoute, generatorRoute) = TopNavigation.getAllRoutes()
+
+    val arrivals = remember { mutableStateOf(scrapeData().first) }
+    val departures = remember { mutableStateOf(scrapeData().second) }
+
+    Scaffold(
+        topBar = {
+            NavigationBar(
+                elements = TopNavigation.getAllElements(),
+                currentRoute = DEFAULT_NAVIGATION_ROUTE,
+                clickedRoute = { route ->
+                    currentRoute = route
+                }
+            )
+        },
+        backgroundColor = Color(COLOR_BACKGROUND)
+    ) {
+        when(currentRoute) {
+            parserRoute ->
+                ParserView.ParserScreen(
+                    arrivals = arrivals.value,
+                    departures = departures.value,
+                )
+            generatorRoute ->
+                GeneratorView.GeneratorScreen()
+        }
+    }
+}
+```
+
+When we click on an element of a top, the program remembers it's current route and it displays content according to that selected route.
+
+And finally, the entrypoint into the application:
+```kotlin
+fun main() = application {
+
+    val windowState = rememberWindowState(
+        width = 1900.dp,
+        height = 1000.dp
+    )
+
+    Window(
+        onCloseRequest = ::exitApplication,
+        title = "Data parser",
+        state = windowState
+    ) {
+        MainScreen()
+    }
+}
+```
+
+From here, we can access every subview of the application, by using the bottom navigation bar, which remembers the current accessed tab of the application.
+
+The navigation bar has implemented objects that inherit from the **BottomNavigationBar** class and contain data about:
+- routes,
+- titles,
+- icons.
+
+```kotlin
+open class TopNavigation(
+    val route: String,
+    val title: String,
+    val icon: ImageVector
+) {
+    object Parser: TopNavigation(
+        route = "parser",
+        title = "PARSER",
+        icon = Icons.Rounded.Create
+    )
+
+    object Generator: TopNavigation(
+        route = "generator",
+        title = "GENERATOR",
+        icon = Icons.Rounded.Build
+    )
+
+    companion object {
+        fun getAllElements(): List<TopNavigation> {
+            return listOf(
+                Parser,
+                Generator
+            )
+        }
+
+        fun getAllRoutes(): List<String> {
+            return listOf(
+                Parser.route,
+                Generator.route
+            )
+        }
+    }
+}
+```
+
+This is implemented because of the easier organization and clearer code.
+
+#### 3.2.3.2 Parser UI
+Here, we have implemented a part of the application, which fetches data from a website using *skraper.it* Kotlin library. 
+
+The display implements a separate navigation bar under the main navigation bar, so we can access the arrivals and departures separately. Like before, we encapsulated the navigation bar data (routes, icons, titles) inside of a Kotlin object:
+```kotlin
+open class ParserNavigation(
+    val route: String,
+    val title: String,
+    val icon: ImageVector
+) {
+    object Arrivals: ParserNavigation(
+        route = "arrivals",
+        title = "ARRIVALS",
+        icon = Icons.Rounded.Add
+    )
+
+    object Departures: ParserNavigation(
+        route = "departures",
+        title = "DEPARTURES",
+        icon = Icons.Rounded.Refresh
+    )
+
+    companion object {
+        fun getAllElements(): List<ParserNavigation> {
+            return listOf(
+                Arrivals,
+                Departures
+            )
+        }
+
+        fun getAllRoutes(): List<String> {
+            return listOf(
+                Arrivals.route,
+                Departures.route
+            )
+        }
+    }
+}
+```
+
+This helps for easier organization, clearer code and future modification of the codebase. 
+
+The UI features different components, which display the data and allow the manipulation of the data. They are broken down into smaller components for recyclication of the code, so the functions don't duplicate.
+
+Function that renders all of the object's properties:
+```kotlin
+@Composable
+fun RenderData(
+     flight: Flight,
+     isEditing: Boolean
+) {
+     Row(
+          verticalAlignment = Alignment.CenterVertically,
+          modifier = Modifier
+               .padding(10.dp)
+     ) {
+          CardText(
+               text = flight.date,
+               weight = 0.33f,
+               label = "Date",
+               isEditing = isEditing,
+               onTextChange = {
+               flight.date = it
+               }
+          )
+          CardText(
+               text = flight.expected,
+               weight = 0.33f,
+               label = "Expected",
+               isEditing = isEditing,
+               onTextChange = {
+               flight.expected = it
+               }
+          )
+          CardText(
+               text = flight.planned,
+               weight = 0.33f,
+               label = "Planned",
+               isEditing = isEditing,
+               onTextChange = {
+               flight.planned = it
+               }
+          )
+     }
+}
+```
+
+This is a snippet of the code that uses some of the created components that can be reused for rendering the data as a row. Each object is displayed as a card in a *LazyColumn*.
+
+This is how the object's card will render:
+```kotlin
+@Composable
+fun FlightCard(flight: Flight, onDelete: (Flight) -> Unit) {
+     var isEditing by remember { mutableStateOf(false) }
+
+     Row(
+          verticalAlignment = Alignment.CenterVertically,
+          modifier = Modifier
+               .padding(10.dp)
+               .border(
+               width = 1.dp,
+               color = Color(COLOR_PRIMARY),
+               shape = RoundedCornerShape(5.dp)
+               )
+               .background(color = Color(COLOR_CARD))
+               .fillMaxWidth(0.85f)
+     ) {
+          Icon(
+               imageVector = Icons.Rounded.List,
+               contentDescription = null,
+               modifier = Modifier
+               .size(128.dp)
+               .weight(0.15f)
+          )
+          Column(
+               modifier = Modifier
+               .weight(0.6f)
+          ) {
+               RenderData(
+               flight = flight,
+               isEditing = isEditing
+               )
+          }
+          Row(
+               horizontalArrangement = Arrangement.Center,
+               modifier = Modifier
+               .weight(0.25f)
+          ) {
+               EditButton(onClick = { isEditing = !isEditing })
+               DeleteButton(onClick = { onDelete(flight) })
+          }
+     }
+}
+```
+
+The card supports editing and deletion of that same object. 
+
+On edit, the function will call a callback function, which changes the state of the card and allows for text manipulation. It will then refresh the card, according to the changed text (implementation described later).
+
+On delete, the function calls a callback function, that deletes the object from an array of flights (arrivals or departures) and deletes a card in the application. It then updates the column, so that the card does not render anymore (implementation described later).
+
+Rendering the flights:
+```kotlin
+Column(
+     horizontalAlignment = Alignment.CenterHorizontally,
+     verticalArrangement = Arrangement.Center,
+     modifier = Modifier
+          .fillMaxWidth()
+)  {
+     Box(
+          modifier = Modifier
+          .weight(1f)
+          .fillMaxWidth()
+     ) {
+          LazyColumn(
+          horizontalAlignment = Alignment.CenterHorizontally,
+          verticalArrangement = Arrangement.Center,
+          modifier = Modifier
+               .fillMaxWidth()
+          ) {
+               items(flights, key = { flight -> flight.id }) { flight ->
+                    FlightCard(flight, onDelete = {
+                         flights.remove(flight)
+                    })
+               }
+          }
+     }
+}
+```
+This part of the code renders each flight as a card and displays them on the screen. It maps each flight to a different index with an unique key, which then supports the deletion of a selected flight.
+
+If we then click the **SEND** button, the data is sent to the API endpoint, according to it's data type:
+```kotlin
+SendButton(
+     onClick = {
+     val date = DateParser.parseDate(flights[0].date)
+     val json = serialize(flights, date)
+     if(checkFlightType<Arrival>(flights)) {
+          Request.sendRequest(
+               url = "http://$SERVER_URL:$SERVER_PORT/api/arrivals/post/",
+               method = "POST",
+               headers = mapOf(
+                    "Content-Type" to "application/json"
+               ),
+               body = json
+          )
+     }
+     else if(checkFlightType<Departure>(flights)) {
+          Request.sendRequest(
+               url = "http://$SERVER_URL:$SERVER_PORT/api/departures/post/",
+               method = "POST",
+               headers = mapOf(
+                    "Content-Type" to "application/json"
+               ),
+               body = json
+          )
+     }
+     flights.clear()
+     }
+)
+```
+
+Navigation implementation is pretty much the same as on the main screen, but it is only accessable in the 'Parser' view of the application:
+```kotlin
+@Composable
+fun ParserNavigation(
+     elements: List<ParserNavigation>,
+     currentRoute: String,
+     clickedRoute: (String) -> Unit
+) {
+     LazyRow(
+          horizontalArrangement = Arrangement.SpaceEvenly,
+          modifier = Modifier
+               .padding(8.dp)
+               .drawBehind {
+               // https://medium.com/@banmarkovic/jetpack-compose-bottom-border-8f1662c2aa84
+               drawLine(
+                    color = Color(COLOR_PRIMARY),
+                    start = Offset(0f, size.height),
+                    end = Offset(size.width, size.height),
+                    strokeWidth = 1.dp.toPx()
+               )
+               }
+               .fillMaxWidth()
+     ) {
+          items(elements) { item ->
+               Button(
+               onClick = { clickedRoute(item.route) },
+               colors = ButtonDefaults.buttonColors(
+                    backgroundColor = Color.Transparent
+               ),
+               contentPadding = PaddingValues(0.dp),
+               elevation = ButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp)
+               ) {
+               Text(
+                    text = item.title,
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.ExtraLight,
+                    fontSize = 20.sp,
+                    color = Color(COLOR_PRIMARY)
+               )
+               }
+          }
+     }
+}
+```
+
+The entrypoint to the 'Parser' part of the application as well remembers the current selected route that we are accessing. It gets the lists of the arrivals and departures as arguments, so that the application does not need to get the data every time we change the view (Parser, Generator), and it is saved in the main entrypoint of the program:
+```kotlin
+@Composable
+fun ParserScreen(
+     arrivals: SnapshotStateList<Flight>,
+     departures: SnapshotStateList<Flight>
+) {
+     var currentRoute by remember { mutableStateOf(DEFAULT_PARSER_ROUTE) }
+     val (arrivalsRoute, departuresRoute) = ParserNavigation.getAllRoutes()
+
+     Column {
+          ParserNavigation(
+               elements = ParserNavigation.getAllElements(),
+               currentRoute = DEFAULT_PARSER_ROUTE,
+               clickedRoute = { route ->
+               currentRoute = route
+               }
+          )
+          when(currentRoute) {
+               arrivalsRoute -> RenderFlights(arrivals)
+               departuresRoute -> RenderFlights(departures)
+          }
+     }
+
+     println(SERVER_URL)
+}
+```
+
+#### 3.2.3.3 Generator UI
+The Generator UI is a bit more complex than the Parser's UI, due to having different routes inside of the view.
+
+It also uses the subnavigation bar, just for this view. The data is saved inside of a **GeneratorNavigation** object:
+```kotlin
+open class GeneratorNavigation(
+    val route: String,
+    val title: String,
+    val icon: ImageVector
+)  {
+    object Aircrafts: GeneratorNavigation(
+        route = "aircrafts",
+        title = "Aircrafts",
+        icon = Icons.Rounded.Add
+    )
+
+    object Airlines: GeneratorNavigation(
+        route = "airlines",
+        title = "Airlines",
+        icon = Icons.Rounded.Add
+    )
+
+    object Airports: GeneratorNavigation(
+        route = "airports",
+        title = "Airports",
+        icon = Icons.Rounded.Add
+    )
+
+    object Flights: GeneratorNavigation(
+        route = "flights",
+        title = "Flights",
+        icon = Icons.Rounded.Add
+    )
+
+    companion object {
+        fun getAllElements(): List<GeneratorNavigation> {
+            return listOf(
+                Aircrafts,
+                Airlines,
+                Airports,
+                Flights
+            )
+        }
+
+        fun getAllRoutes(): List<String> {
+            return listOf(
+                Aircrafts.route,
+                Airlines.route,
+                Airports.route,
+                Flights.route
+            )
+        }
+    }
+}
+```
+
+Since there are a lot of functions that generate different objects, we will show an example of a '*GenerateAircrafts*' function:
+```kotlin
+fun GenerateAircrafts(onGenerateAircrafts: (Int, Int, Int, Int) -> Unit) {
+     var size by remember { mutableStateOf("0") }
+     var imagesSize by remember { mutableStateOf("0") }
+     var flightHistoryMin by remember { mutableStateOf("0") }
+     var flightHistoryMax by remember { mutableStateOf("0") }
+
+     Column(
+          horizontalAlignment = Alignment.CenterHorizontally,
+          verticalArrangement = Arrangement.Top,
+          modifier = Modifier
+               .fillMaxWidth()
+     ) {
+          /* Implementation */
+     }
+}
+```
+
+This function renders the input fields, in which we can type the parameters of the generated data into, as rows in a column.
+```kotlin
+Row {
+     InputAmountInt(
+          onChange = { value ->
+               size = value
+          },
+          label = "Aircrafts"
+          )
+          Spacer(
+          modifier = Modifier
+               .width(16.dp)
+          )
+          InputAmountInt(
+          onChange = { value ->
+               imagesSize = value
+          },
+          label = "Number of images"
+     )
+}
+```
+It uses a component '*InputAmountInt*', which calls a callback function, that remembers the input of the text field and passes the fields as arguments for the generation, when the 'Generate' button is clicked:
+```kotlin
+GenerateButton(
+     onClick = {
+          onGenerateAircrafts(
+               size.toInt(),
+               imagesSize.toInt(),
+               flightHistoryMin.toInt(),
+               flightHistoryMax.toInt()
+          )
+     }
+)
+``` 
+
+When clicked, the onGenerateAircrafts function is being passed to another function, that then calls the 'generate' function from the Generator and generates a list of objects with dummy data.
+
+The generated data is then displayed the same as in the previous chapter: as a card. Cards are then displayed in a column, where user can modify each card (edit/delete).
+```kotlin
+@Composable
+fun RenderAirportData(
+     airport: Airport,
+     isEditing: Boolean
+) {
+     Row(
+          verticalAlignment = Alignment.CenterVertically,
+          modifier = Modifier
+               .padding(10.dp)
+     ) {
+          /* implementation */
+     }
+     Row(
+          verticalAlignment = Alignment.CenterVertically,
+          modifier = Modifier
+               .padding(10.dp)
+     ) {
+          /* implementation */
+     }
+     Row(
+          verticalAlignment = Alignment.CenterVertically,
+          modifier = Modifier
+               .padding(10.dp)
+     ) {
+          /* implementation */
+     }
+     Row(
+          verticalAlignment = Alignment.CenterVertically,
+          modifier = Modifier
+               .padding(10.dp)
+     ) {
+          /* implementation */
+     }
+}
+```
+
+Airport data is rendered as four rows inside of the card. Each row contains 'CardText' components, that then display the data and allow the modification of the data:
+```kotlin
+CardText(
+     text = airport.name,
+     weight = 0.33f,
+     label = "Name",
+     isEditing = isEditing,
+     onTextChange = {
+          airport.name = it
+     }
+)
+CardText(
+     text = airport.code.iata,
+     weight = 0.33f,
+     label = "IATA",
+     isEditing = isEditing,
+     onTextChange = {
+          airport.code.iata = it
+     }
+)
+CardText(
+     text = airport.code.icao,
+     weight = 0.33f,
+     label = "ICAO",
+     isEditing = isEditing,
+     onTextChange = {
+          airport.code.iata = it
+     }
+)
+```
+
+Cards are then rendered like this:
+```kotlin
+@Composable
+fun AirlineCard(
+airline: Airline,
+onDelete: (Airline) -> Unit
+) {
+var isEditing by remember { mutableStateOf(false) }
+
+Row(
+     verticalAlignment = Alignment.CenterVertically,
+     modifier = Modifier
+          .padding(10.dp)
+          .border(
+               width = 1.dp,
+               color = Color(COLOR_PRIMARY),
+               shape = RoundedCornerShape(5.dp)
+               )
+          .background(color = Color(COLOR_CARD))
+          .fillMaxWidth(0.85f)
+) {
+     Icon(
+          imageVector = Icons.Rounded.List,
+          contentDescription = null,
+          modifier = Modifier
+               .size(128.dp)
+               .weight(0.15f)
+     )
+     Column(
+          modifier = Modifier
+          .weight(0.6f)
+     ) {
+          RenderAirlineData(
+               airline = airline,
+               isEditing = isEditing
+          )
+     }
+     Row(
+          horizontalArrangement = Arrangement.Center,
+          modifier = Modifier
+               .weight(0.25f)
+     ) {
+          EditButton(onClick = { isEditing = !isEditing })
+          DeleteButton(onClick = { onDelete(airline) })
+     }
+}
+}
+```
+
+Rendering sequence inside of a row:
+1. generic icon,
+2. airline data (editable text fields, etc.),
+3. buttons (edit/delete)
+
+When we render the cards, we first have to generate the objects, when user clicks on the 'Generate' button:
+```kotlin
+@Composable
+fun RenderFlights() {
+     var flights: SnapshotStateList<Flight> = remember { mutableStateListOf() }
+
+     GenerateFlights(
+          onGenerate = { size ->
+               flights.clear()
+               flights.addAll(Generator.FlightGenerator.generate(size))
+          }
+     )
+
+     Column(
+          horizontalAlignment = Alignment.CenterHorizontally,
+          verticalArrangement = Arrangement.Center,
+          modifier = Modifier
+               .fillMaxWidth()
+     ) {
+          /* implementation */
+     }
+}
+```
+
+Those cards are then rendered inside of a column:
+```kotlin
+Column(
+     horizontalAlignment = Alignment.CenterHorizontally,
+     verticalArrangement = Arrangement.Center,
+     modifier = Modifier
+          .fillMaxWidth()
+) {
+     Box(
+          modifier = Modifier
+               .weight(1f)
+               .fillMaxWidth()
+     ) {
+          LazyColumn(
+          horizontalAlignment = Alignment.CenterHorizontally,
+          verticalArrangement = Arrangement.Center,
+          modifier = Modifier
+               .fillMaxWidth()
+          ) {
+               items(flights, key = { flight -> flight.id }) { flight ->
+                    FlightCard(flight, onDelete = {
+                         flights.remove(flight)
+                    })
+               }
+          }
+     }
+}
+```
+
+If the list is not empty (if we have generated the objects already), then the 'Send' button generates on the screen, and when clicked, it sends the generated data to an API endpoint, that handles the according objects, using the 'Request' object, described earlier:
+```kotlin
+if(!flights.isEmpty()) {
+     SendButton(
+          onClick = {
+               val json = Generator.FlightGenerator.serialize(flights)
+               Request.sendRequest(
+                    url = "http://$SERVER_URL:$SERVER_PORT/api/scraper/flight/post/",
+                    method = "POST",
+                    headers = mapOf(
+                         "Content-Type" to "application/json"
+                    ),
+                    body = json
+               )
+               flights.clear()
+          }
+     )
+}
+```
+
+The file also contains a navigation bar, that is pretty much the same as Parser's navigation (remembers the current route and displays all of the available routes):
+```kotlin
+@Composable
+fun GeneratorNavigation(
+     elements: List<GeneratorNavigation>,
+     currentRoute: String,
+     clickedRoute: (String) -> Unit
+) {
+     LazyRow(
+          horizontalArrangement = Arrangement.SpaceEvenly,
+          modifier = Modifier
+               .padding(8.dp)
+               .drawBehind {
+               // https://medium.com/@banmarkovic/jetpack-compose-bottom-border-8f1662c2aa84
+               drawLine(
+                    color = Color(COLOR_PRIMARY),
+                    start = Offset(0f, size.height),
+                    end = Offset(size.width, size.height),
+                    strokeWidth = 1.dp.toPx()
+               )
+               }
+               .fillMaxWidth()
+     ) {
+          items(elements) { item ->
+               Button(
+               onClick = { clickedRoute(item.route) },
+               colors = ButtonDefaults.buttonColors(
+                    backgroundColor = Color.Transparent
+               ),
+               contentPadding = PaddingValues(0.dp),
+               elevation = ButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp)
+               ) {
+               Text(
+                    text = item.title,
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.ExtraLight,
+                    fontSize = 20.sp,
+                    color = Color(COLOR_PRIMARY)
+               )
+               }
+          }
+     }
+}
+```
+
+The main screen of the Generator window is as well fundamentally the same as the Parser's main screen:
+```kotlin
+@Composable
+fun GeneratorScreen(
+) {
+     var currentRoute by remember { mutableStateOf(DEFAULT_GENERATOR_ROUTE) }
+     val (
+          aircraftsRoute,
+          airlinesRoute,
+          airportsRoute,
+          flightsRoute
+     ) = GeneratorNavigation.getAllRoutes()
+
+     Column {
+          GeneratorNavigation(
+               elements = GeneratorNavigation.getAllElements(),
+               currentRoute = DEFAULT_GENERATOR_ROUTE,
+               clickedRoute = { route ->
+               currentRoute = route
+               }
+          )
+          when(currentRoute) {
+               aircraftsRoute -> RenderAircrafts()
+               airlinesRoute -> RenderAirlines()
+               airportsRoute -> RenderAirports()
+               flightsRoute -> RenderFlights()
+          }
+     }
+}
+```
+
+#### 3.2.3.4 Components
+For recyclation of the code, we implemented 
