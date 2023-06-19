@@ -446,7 +446,7 @@ override fun serialize(arr: List<Flight>): String {
 }
 ```
 
-### 3.2.2 Generator
+### 3.2.2 Generator object
 This object contains all of the four data generators, and a variable, which stores current working directory, so we can call the .txt files for generation purposes:
 ```kotlin
 private val currentDirectory = System.getProperty("user.dir") + "/src/jvmMain/kotlin/generator"
@@ -526,7 +526,7 @@ private fun generateAircraftImages(len: Int): List<AircraftImage> {
 }
 ```
 
-#### 3.2.2.2 Airline Generator
+### 3.2.2 Airline Generator
 This object contains algorithms for randomization of Airline object's properties. We will demonstrate some examples of algorithms.
 
 This function generates a random airline name:
@@ -622,7 +622,7 @@ private fun generateFlightIdentification(): FlightIdentification {
 }
 ```
 
-### 3.2.3 UI implementation
+## 3.3 UI implementation
 This part of the codebase implements the UI for the user to interact with the fetched and generated data. The data can be modified or deleted before sending it to the API endpoints.
 
 The root directory of the *View* part of the application contains an entrypoint into the application and a '*components*' directory, which contains:
@@ -630,7 +630,7 @@ The root directory of the *View* part of the application contains an entrypoint 
 - encapsulated objects that contain data about navgiation routing,
 - navigation bar implementation.
 
-#### 3.2.3.1 Entrypoint
+### 3.3.1 Entrypoint
 This file serves as an entry to the application. It contains *navigation bar* display function and state memory, and a **main** function, which executes the startup of the application.
 
 Navigation bar implementation:
@@ -790,7 +790,7 @@ open class TopNavigation(
 
 This is implemented because of the easier organization and clearer code.
 
-#### 3.2.3.2 Parser UI
+### 3.3.2 Parser UI
 Here, we have implemented a part of the application, which fetches data from a website using *skraper.it* Kotlin library. 
 
 The display implements a separate navigation bar under the main navigation bar, so we can access the arrivals and departures separately. Like before, we encapsulated the navigation bar data (routes, icons, titles) inside of a Kotlin object:
@@ -1065,7 +1065,7 @@ fun ParserScreen(
 }
 ```
 
-#### 3.2.3.3 Generator UI
+### 3.3.3 Generator UI
 The Generator UI is a bit more complex than the Parser's UI, due to having different routes inside of the view.
 
 It also uses the subnavigation bar, just for this view. The data is saved inside of a **GeneratorNavigation** object:
@@ -1449,7 +1449,7 @@ fun GeneratorScreen(
 }
 ```
 
-#### 3.2.3.4 Components
+### 3.3.4 Components
 For recyclation of the code, we implemented some reusable Composable functions, that can be called across all of the classes, that display data.
 
 Text fields:
