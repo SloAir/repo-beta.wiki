@@ -1450,4 +1450,186 @@ fun GeneratorScreen(
 ```
 
 #### 3.2.3.4 Components
-For recyclation of the code, we implemented 
+For recyclation of the code, we implemented some reusable Composable functions, that can be called across all of the classes, that display data.
+
+Text fields:
+
+- Generic text:
+```kotlin
+@Composable
+fun GenericText(text: String) {
+     Text(
+          text = text,
+          fontFamily = FontFamily.Monospace,
+          fontWeight = FontWeight.ExtraLight,
+          fontSize = 16.sp,
+          color = Color(COLOR_PRIMARY)
+     )
+}
+```
+
+- Input fields:
+
+These fields use regex for input validation: 
+```kotlin
+@Composable
+fun InputAmountInt(
+     onChange: (String) -> Unit,
+     label: String
+) {
+     var text by remember { mutableStateOf(TextFieldValue("")) }
+
+     OutlinedTextField(
+          value = text,
+          onValueChange = {
+               if(it.text.matches(Regex("\\d+"))) {
+               text = it
+               onChange(it.text)
+               }
+          },
+          label = { Text(text = label) },
+          colors = TextFieldDefaults.textFieldColors(
+               textColor = Color(COLOR_PRIMARY),
+               focusedIndicatorColor = Color(COLOR_PRIMARY),
+               focusedLabelColor = Color(COLOR_PRIMARY),
+               unfocusedLabelColor = Color(COLOR_PRIMARY),
+               cursorColor = Color(COLOR_PRIMARY)
+          )
+     )
+}
+```
+
+```kotlin
+@Composable
+fun InputAmountFloat(
+     onChange: (String) -> Unit,
+     label: String
+) {
+     var text by remember { mutableStateOf(TextFieldValue("")) }
+
+     OutlinedTextField(
+          value = text,
+          onValueChange = {
+               if(it.text.matches(Regex("-?\\d*\\.?\\d*"))) {
+               text = it
+               onChange(it.text)
+               }
+          },
+          label = { Text(text = label) },
+          colors = TextFieldDefaults.textFieldColors(
+               textColor = Color(COLOR_PRIMARY),
+               focusedIndicatorColor = Color(COLOR_PRIMARY),
+               focusedLabelColor = Color(COLOR_PRIMARY),
+               unfocusedLabelColor = Color(COLOR_PRIMARY),
+               cursorColor = Color(COLOR_PRIMARY)
+          )
+     )
+}
+```
+
+- Card text, which is used to display and manipulate data on each of the cards. It changes, based on the state:
+     - if the user is not editing, then it just displays plain text,
+     - if the user is editing, it displays a text field, which can then be modified and saved to the object
+```kotlin
+@Composable
+fun CardText(
+     text: String,
+     weight: Float,
+     label: String,
+     isEditing: Boolean,
+     onTextChange: (String) -> Unit
+) {
+     var text by remember { mutableStateOf(text) }
+
+     if(!isEditing) {
+          Text(
+               text = text,
+               color = Color(COLOR_PRIMARY),
+               fontFamily = FontFamily.Monospace,
+               fontWeight = FontWeight.ExtraLight,
+               modifier = Modifier
+                    .fillMaxWidth(weight)
+          )
+     }
+     else {
+          OutlinedTextField(
+               value = text,
+               onValueChange = { newText ->
+                    text = newText
+                    onTextChange(newText)
+               },
+               label = { Text(text = label) },
+               colors = TextFieldDefaults.textFieldColors(
+                    textColor = Color(COLOR_PRIMARY),
+                    focusedIndicatorColor = Color(COLOR_PRIMARY),
+                    focusedLabelColor = Color(COLOR_PRIMARY),
+                    unfocusedLabelColor = Color(COLOR_PRIMARY),
+                    cursorColor = Color(COLOR_PRIMARY)
+               ),
+               maxLines = 1,
+               modifier = Modifier
+                    .padding(10.dp)
+                    .widthIn(max = 150.dp)
+          )
+     }
+}
+``` 
+
+- Buttons:
+
+Generate button:
+```kotlin
+@Composable
+fun GenerateButton(onClick: () -> Unit) {
+     Button(
+          onClick = onClick,
+          colors = ButtonDefaults.buttonColors(
+               backgroundColor = Color.Transparent
+          ),
+          contentPadding = PaddingValues(0.dp),
+          elevation = ButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp)
+     ) {
+          GenericText("GENERATE")
+     }
+}
+```
+
+Edit button:
+```kotlin
+@Composable
+fun EditButton(onClick: () -> Unit) {
+     Button(
+          onClick = onClick,
+          colors = ButtonDefaults.buttonColors(
+               backgroundColor = Color.Transparent,
+               contentColor = Color(COLOR_PRIMARY)
+          ),
+          elevation = ButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp)
+     ) {
+          Icon(
+               imageVector = Icons.Rounded.Edit,
+               contentDescription = null
+          )
+     }
+}
+```
+
+Delete button:
+```kotlin
+@Composable
+fun DeleteButton(onClick: () -> Unit) {
+     Button(
+          onClick = onClick,
+          colors = ButtonDefaults.buttonColors(
+               backgroundColor = Color.Transparent,
+               contentColor = Color(COLOR_PRIMARY)
+          ),
+          elevation = ButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp)
+     ) {
+          Icon(
+               imageVector = Icons.Rounded.Delete,
+               contentDescription = null
+          )
+     }
+}
+```
