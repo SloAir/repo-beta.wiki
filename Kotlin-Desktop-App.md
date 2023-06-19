@@ -453,9 +453,7 @@ private val currentDirectory = System.getProperty("user.dir") + "/src/jvmMain/ko
 ```
 
 #### 3.2.2.1 Aircraft Generator
-This singleton contains inherited functions from the interface, and some algorithms for random data generation.
-
-Example of some of the generation algorithms:
+This singleton contains inherited functions from the interface, and some algorithms for random data generation. We will demonstrate some examples of algorithms.
 
 This function generates a random registration number:
 ```kotlin
@@ -529,9 +527,7 @@ private fun generateAircraftImages(len: Int): List<AircraftImage> {
 ```
 
 #### 3.2.2.2 Airline Generator
-This object contains algorithms for randomization of airline properties.
-
-Some examples:
+This object contains algorithms for randomization of Airline object's properties. We will demonstrate some examples of algorithms.
 
 This function generates a random airline name:
 ```kotlin
@@ -567,3 +563,71 @@ private fun generateAirlineName(): String {
      return name
 }
 ```
+
+### 3.2.2.3 Airport Generator
+This object contains algorithms for randomization of Airport object's properties. We will demonstrate some examples of algorithms.
+
+This function generates the airport's random position on the Globe:
+```kotlin
+private fun generateAirportPosition(
+     minLat: Int,
+     maxLat: Int,
+     minLng: Int,
+     maxLng: Int,
+     minAlt: Int,
+     maxAlt: Int
+): AirportPostion {
+     val divisor = 1_000_000
+
+     val latitude = (Random.nextInt(minLat .. maxLat).toFloat() / divisor)
+     val longitude = (Random.nextInt(minLng .. maxLng).toFloat() / divisor)
+     val altitude = Random.nextInt(minAlt, maxAlt)
+
+     return AirportPostion(
+          latitude = latitude,
+          longitude = longitude,
+          altitude = altitude,
+          country = generateRandomCountry(),
+          region = generateRandomRegion()
+     )
+}
+```
+
+### 3.2.2.4 Flight Generator 
+This object contains algorithms for randomization of Flight object's properties. We will demonstrate some examples of algorithms.
+
+This function randomly generates flight's identification field:
+```kotlin
+private fun generateFlightIdentification(): FlightIdentification {
+     var id = ""
+     val idLen = 8
+     val idCharacters = listOf('0' .. '9', 'a' .. 'z')
+
+     for(i in 0 until idLen) {
+          id += idCharacters.flatten().random()
+     }
+
+     var callsign = ""
+     val callsignLen = 6
+     val callsignCharacters = listOf('0' .. '9', 'A' .. 'Z')
+
+     for(i in 0 until callsignLen) {
+          callsign += callsignCharacters.flatten().random()
+     }
+
+     return FlightIdentification(
+          id = id,
+          callsign = callsign
+     )
+}
+```
+
+### 3.2.3 UI implementation
+This part of the codebase implements the UI for the user to interact with the fetched and generated data. The data can be modified or deleted before sending it to the API endpoints.
+
+The root directory of the *View* part of the application contains an entrypoint into the application and a '*components*' directory, which contains:
+- separate views for the '**Parser**' and '**Generator**' view,
+- encapsulated objects that contain data about navgiation routing,
+- navigation bar implementation.
+
+#### 3.2.3.1 Entrypoint
