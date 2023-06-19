@@ -526,7 +526,7 @@ private fun generateAircraftImages(len: Int): List<AircraftImage> {
 }
 ```
 
-### 3.2.2 Airline Generator
+#### 3.2.2.2 Airline Generator
 This object contains algorithms for randomization of Airline object's properties. We will demonstrate some examples of algorithms.
 
 This function generates a random airline name:
