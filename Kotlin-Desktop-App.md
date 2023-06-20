@@ -1648,8 +1648,7 @@ If there is available data on the screen, the user can then modify the fetched o
 ## 4.2 Sending the data
 If there is available data to be sent, demonstrated in the previous picture, then the user can send the modified or unmodified data to the API endpoint, using the "Send" button:
 <br><br/>
-[[https://github.com/SloAir/repo-beta/blob/master/demo_images/data-parser/send.png]]
-
+[[https://github.com/SloAir/repo-beta/blob/master/demo_images/data-parser/send-button.png]]
 ## 4.3 Generating the data
 User can input the amount of the generated objects, that contain generated data. The user can as well input the parameters, such as minimal or maximal latitude, number of aircraft images, etc.:
 <br></br>
