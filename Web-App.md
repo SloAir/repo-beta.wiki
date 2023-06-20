@@ -683,4 +683,11 @@ const handleCloseInfoWindow = () => {
 };
 ```
 
+<br></br>
+# 3. Example of usage
+This section will demonstrate 2 basic examples of usage for deleting and editing data in the database.
+
+## 3.1 Editing 
+
+
 
