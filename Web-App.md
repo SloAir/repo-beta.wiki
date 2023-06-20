@@ -687,7 +687,31 @@ const handleCloseInfoWindow = () => {
 # 3. Example of usage
 This section will demonstrate 2 basic examples of usage for deleting and editing data in the database.
 
-## 3.1 Editing 
+## 3.1 User authentication
+A user can register using the register form:
+<br></br>
+[[https://github.com/SloAir/repo-beta/blob/master/demo_images/register_form.png]]
 
+Then the user can login via the login form:
+<br></br>
+[[https://github.com/SloAir/repo-beta/blob/master/demo_images/login_form.png]]
 
+If the user matches the criteria; has the appropriate access key which is set directly in the database, the user will be able to edit and delete certain data. Otherwise the web page will only display the data.
 
+## 3.2 Editing data
+The web app displays the edit button if the user matches the before established criteria:
+<br></br>
+[[https://github.com/SloAir/repo-beta/blob/master/demo_images/edit_btn.png]]
+
+When pressed a modal window with the edit form opens:
+<br></br>
+[[https://github.com/SloAir/repo-beta/blob/master/demo_images/edit_form.png]]
+
+When submited a PUT request is sent to the server that handles the database update. If no changes were made the form data remains the same.
+
+## 3.3 Deleting data
+The web app displays the delete button if the user matches the before established criteria:
+<br></br>
+[[https://github.com/SloAir/repo-beta/blob/master/demo_images/delete_btn.png]]
+
+When pressed the object is removed from the web page and the database.
