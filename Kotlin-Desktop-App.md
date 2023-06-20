@@ -1633,3 +1633,29 @@ fun DeleteButton(onClick: () -> Unit) {
      }
 }
 ```
+# 4 Examples of use
+This section of the wiki will demonstrate for the user on how to use the application.
+
+When you start the application, all of the fetched data from the scraper will be listed for the user:
+<br><br/>
+[[https://github.com/SloAir/repo-beta/blob/master/demo_images/data-parser/data-parser.png]] 
+
+## 4.1 Editing the data
+If there is available data on the screen, the user can then modify the fetched or generated data by clicking on the "pencil" icon. When clicked, the generic text will turn into text fields, which can be then modified accordingly. Data is then saved to the card or the object, when the user clicks on the "pencil" icon again. This will then turn the text fields back to the generic text, and the modified data will be saved and ready to be sent to the API:
+<br></br>
+[[https://github.com/SloAir/repo-beta/blob/master/demo_images/data-parser/edit.png]]
+
+## 4.2 Sending the data
+If there is available data to be sent, demonstrated in the previous picture, then the user can send the modified or unmodified data to the API endpoint, using the "Send" button:
+<br><br/>
+[[https://github.com/SloAir/repo-beta/blob/master/demo_images/data-parser/send.png]]
+
+## 4.3 Generating the data
+User can input the amount of the generated objects, that contain generated data. The user can as well input the parameters, such as minimal or maximal latitude, number of aircraft images, etc.:
+<br></br>
+[[https://github.com/SloAir/repo-beta/blob/master/demo_images/data-parser/generate.png]]
+
+## 4.4 Sending the generated data
+When the data is generated, it can then be sent to the API, using the before mentioned "Send" button:
+<br></br>
+[[https://github.com/SloAir/repo-beta/blob/master/demo_images/data-parser/generated-send.png]]
