@@ -1633,7 +1633,7 @@ fun DeleteButton(onClick: () -> Unit) {
      }
 }
 ```
-# 4 Examples of use
+# 4. Examples of use
 This section of the wiki will demonstrate for the user on how to use the application.
 
 When you start the application, all of the fetched data from the scraper will be listed for the user:
